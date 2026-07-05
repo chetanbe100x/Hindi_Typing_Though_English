@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>हिन्दी टंकण (Hindi Typing & Font Converter)</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --secondary: #22d3ee;
+            --secondary-hover: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #ec4899;
+            --success: #10b981;
+            --font-display: 'Outfit', sans-serif;
+            --font-hindi: 'Noto Sans Devanagari', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Glow Objects */
+        .glow-orb {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(129, 140, 248, 0.15) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(40px);
+            pointer-events: none;
+        }
+
+        .glow-orb-1 { top: 10%; left: 10%; }
+        .glow-orb-2 { bottom: 10%; right: 10%; }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .logo-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .offline-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.75rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .offline-tag::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            background: rgba(15, 23, 42, 0.4);
+            padding: 0.35rem;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            width: 18rem;
+            margin: 0 auto 1rem auto;
+            gap: 0.25rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #0f172a;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(129, 140, 248, 0.25);
+        }
+
+        /* Tab Content Containers */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Workspace Grid Layout */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 868px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pane {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .pane-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        .pane-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .editor-wrapper {
+            position: relative;
+            flex-grow: 1;
+            min-height: 250px;
+            display: flex;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100%;
+            min-height: 250px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            font-family: var(--font-display);
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.15);
+        }
+
+        textarea.hindi-output, textarea.hindi-input {
+            font-family: var(--font-hindi);
+        }
+
+        textarea.krutidev-font {
+            /* Fallback to custom fonts if installed on client system */
+            font-family: 'Kruti Dev 010', 'Krutidev 010', 'Devlys 010', var(--font-display);
+        }
+
+        /* Controls Panel */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .counter-info {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #0f172a;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 12px rgba(129, 140, 248, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: #0f172a;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary-hover);
+            box-shadow: 0 4px 12px rgba(34, 211, 238, 0.2);
+        }
+
+        /* Layout Switch & Directional Control */
+        .converter-bridge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .divider-line {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            flex-grow: 1;
+        }
+
+        .action-circle-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .action-circle-btn:hover {
+            background: var(--primary);
+            color: #0f172a;
+            transform: scale(1.05) rotate(180deg);
+        }
+
+        /* Interactive Keyboard Helper Map */
+        .keyboard-map-trigger {
+            margin-top: 0.5rem;
+            color: var(--primary);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .keyboard-map-trigger:hover {
+            text-decoration: underline;
+            color: var(--primary-hover);
+        }
+
+        .keyboard-map {
+            display: none;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            padding: 1rem;
+            margin-top: 1rem;
+            overflow-x: auto;
+            animation: slideDown 0.3s ease forwards;
+        }
+
+        .keyboard-map.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .kb-row {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 4px;
+            min-width: 600px;
+        }
+
+        .kb-key {
+            flex: 1;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            padding: 0.5rem 0.25rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 48px;
+            font-size: 0.75rem;
+        }
+
+        .kb-key span.eng {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .kb-key span.hin {
+            font-family: var(--font-hindi);
+            color: var(--secondary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Information Panels & Guides */
+        .info-panel {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .info-panel h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .info-panel p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Cheat Sheet for Phonetic Typing */
+        .cheatsheet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .cheatsheet-item {
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+            padding: 0.4rem 0.6rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        .cheatsheet-item span.eng {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .cheatsheet-item span.hin {
+            font-family: var(--font-hindi);
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        /* Copy Tooltip Animation */
+        .copied-tooltip {
+            position: absolute;
+            background: var(--success);
+            color: #0f172a;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            top: -30px;
+            right: 15px;
+            opacity: 0;
+            transform: translateY(5px);
+            pointer-events: none;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .copied-tooltip.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 1.5rem;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+
+    <header>
+        <div class="logo-container">
+            <span class="logo-icon">अ</span>
+            <h1>हिन्दी टंकण</h1>
+        </div>
+        <div class="subtitle">Offline English-to-Hindi & Krutidev Tool System</div>
+        <div>
+            <span class="offline-tag">100% Offline Active</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Nav Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('phonetic')">Phonetic</button>
+            <button class="tab-btn" onclick="switchTab('krutidev')">Krutidev</button>
+        </div>
+
+        <!-- ================= TAB: PHONETIC ================= -->
+        <div id="tab-phonetic" class="tab-content active">
+            <div class="workspace-grid">
+                <!-- Left Pane: English / Hinglish Input -->
+                <div class="pane">
+                    <div class="pane-header">
+                        <h2 class="pane-title">Hinglish / Roman Input <span class="badge">Type here</span></h2>
+                    </div>
+                    <div class="editor-wrapper">
+                        <textarea id="phonetic-input" placeholder="Type in English (e.g., 'mera naam amit hai' or 'swaagat')..." oninput="processPhonetic()"></textarea>
+                    </div>
+                    <div class="controls">
+                        <div class="counter-info">
+                            <span id="phonetic-char-cnt">Characters: 0</span>
+                            <span id="phonetic-word-cnt">Words: 0</span>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn" onclick="clearText('phonetic-input', 'phonetic-output', 'phonetic')">Clear</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Pane: Unicode Output -->
+                <div class="pane">
+                    <div class="pane-header">
+                        <h2 class="pane-title">हिन्दी (Devanagari Unicode) <span class="badge">Output</span></h2>
+                    </div>
+                    <div class="editor-wrapper">
+                        <div class="copied-tooltip" id="phonetic-tooltip">Copied!</div>
+                        <textarea id="phonetic-output" class="hindi-output" placeholder="हिन्दी परिणाम यहाँ दिखेगा..." readonly></textarea>
+                    </div>
+                    <div class="controls">
+                        <div></div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="copyText('phonetic-output', 'phonetic-tooltip')">Copy Text</button>
+                            <button class="btn" onclick="downloadText('phonetic-output', 'hindi_text.txt')">Download</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phonetic Typing Guide -->
+            <div class="info-panel">
+                <h3>Phonetic Typing Helper Cheat Sheet</h3>
+                <p>Type phonetically using English letters. See vowel mappings and consonants below:</p>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+                    <div>
+                        <h4 style="margin: 0 0 10px 0; color: var(--accent-color); font-size: 0.9rem;">1. Vowels & Vowel Marks (Matras)</h4>
+                        <div class="cheatsheet-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));">
+                            <div class="cheatsheet-item" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="eng">a / aa / A</span>
+                                <span class="hin" style="font-size: 0.75rem;">अ / आ (का)</span>
+                            </div>
+                            <div class="cheatsheet-item" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="eng">i / ee / I</span>
+                                <span class="hin" style="font-size: 0.75rem;">इ / ई (कि / की)</span>
+                            </div>
+                            <div class="cheatsheet-item" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="eng">u / oo / U</span>
+                                <span class="hin" style="font-size: 0.75rem;">उ / ऊ (कु / कू)</span>
+                            </div>
+                            <div class="cheatsheet-item" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="eng">e / ai</span>
+                                <span class="hin" style="font-size: 0.75rem;">ए / ऐ (के / कै)</span>
+                            </div>
+                            <div class="cheatsheet-item" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="eng">o / au</span>
+                                <span class="hin" style="font-size: 0.75rem;">ओ / औ (को / कौ)</span>
+                            </div>
+                            <div class="cheatsheet-item" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                                <span class="eng">M / H / n^</span>
+                                <span class="hin" style="font-size: 0.75rem;">ं / ः / ँ (बिंदी)</span>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 10px; line-height: 1.4;">
+                            <strong>Examples:</strong><br>
+                            • Start of word: <code style="color: var(--accent-color);">ainak</code> ➔ <strong>ऐनक</strong>, <code style="color: var(--accent-color);">aur</code> ➔ <strong>और</strong><br>
+                            • Middle of word: <code style="color: var(--accent-color);">kaisa</code> ➔ <strong>कैसा</strong>, <code style="color: var(--accent-color);">kaun</code> ➔ <strong>कौन</strong>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="margin: 0 0 10px 0; color: var(--accent-color); font-size: 0.9rem;">2. Consonants</h4>
+                        <div class="cheatsheet-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));">
+                            <div class="cheatsheet-item"><span class="eng">k / kh</span><span class="hin">क / ख</span></div>
+                            <div class="cheatsheet-item"><span class="eng">g / gh</span><span class="hin">ग / घ</span></div>
+                            <div class="cheatsheet-item"><span class="eng">ch / chh</span><span class="hin">च / छ</span></div>
+                            <div class="cheatsheet-item"><span class="eng">j / jh</span><span class="hin">ज / झ</span></div>
+                            <div class="cheatsheet-item"><span class="eng">t / th</span><span class="hin">त / थ</span></div>
+                            <div class="cheatsheet-item"><span class="eng">d / dh</span><span class="hin">द / ध</span></div>
+                            <div class="cheatsheet-item"><span class="eng">n / N</span><span class="hin">न / ण</span></div>
+                            <div class="cheatsheet-item"><span class="eng">p / ph</span><span class="hin">प / फ</span></div>
+                            <div class="cheatsheet-item"><span class="eng">b / bh</span><span class="hin">ब / भ</span></div>
+                            <div class="cheatsheet-item"><span class="eng">sh / Sh</span><span class="hin">श / ष</span></div>
+                            <div class="cheatsheet-item"><span class="eng">tr / r</span><span class="hin">त्र / र</span></div>
+                            <div class="cheatsheet-item"><span class="eng">ksh / gy</span><span class="hin">क्ष / ज्ञ</span></div>
+                            <div class="cheatsheet-item"><span class="eng">z / f</span><span class="hin">ज़ / फ़</span></div>
+                            <div class="cheatsheet-item"><span class="eng">R / rh</span><span class="hin">ड़ / ढ़</span></div>
+                        </div>
+                    </div>
+                </div>
+                    <div class="cheatsheet-item"><span class="eng">aa / A</span><span class="hin">आ (ा)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">i</span><span class="hin">इ (ि)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">ee / I</span><span class="hin">ई (ी)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">u</span><span class="hin">उ (ु)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">oo / U</span><span class="hin">ऊ (ू)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">e</span><span class="hin">ए (े)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">ai</span><span class="hin">ऐ (ै)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">o</span><span class="hin">ओ (ो)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">au</span><span class="hin">औ (ौ)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">M</span><span class="hin">अं (ं)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">H</span><span class="hin">अः (ः)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">k / kh</span><span class="hin">क / ख</span></div>
+                    <div class="cheatsheet-item"><span class="eng">g / gh</span><span class="hin">ग / घ</span></div>
+                    <div class="cheatsheet-item"><span class="eng">ch / chh</span><span class="hin">च / छ</span></div>
+                    <div class="cheatsheet-item"><span class="eng">j / jh</span><span class="hin">ज / झ</span></div>
+                    <div class="cheatsheet-item"><span class="eng">T / Th</span><span class="hin">ट / ठ</span></div>
+                    <div class="cheatsheet-item"><span class="eng">D / Dh</span><span class="hin">ड / ढ</span></div>
+                    <div class="cheatsheet-item"><span class="eng">t / th</span><span class="hin">त / थ</span></div>
+                    <div class="cheatsheet-item"><span class="eng">d / dh</span><span class="hin">द / ध</span></div>
+                    <div class="cheatsheet-item"><span class="eng">n / N</span><span class="hin">न / ण</span></div>
+                    <div class="cheatsheet-item"><span class="eng">p / ph</span><span class="hin">प / फ</span></div>
+                    <div class="cheatsheet-item"><span class="eng">b / bh</span><span class="hin">ब / भ</span></div>
+                    <div class="cheatsheet-item"><span class="eng">sh / Sh</span><span class="hin">श / ष</span></div>
+                    <div class="cheatsheet-item"><span class="eng">ksh / gy</span><span class="hin">क्ष / ज्ञ</span></div>
+                    <div class="cheatsheet-item"><span class="eng">tr / r</span><span class="hin">त्र / र</span></div>
+                    <div class="cheatsheet-item"><span class="eng">n^</span><span class="hin">ँ (Chandrabindu)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">z / f</span><span class="hin">ज़ / फ़ (Nukta)</span></div>
+                    <div class="cheatsheet-item"><span class="eng">R / rh</span><span class="hin">ड़ / ढ़ (Nukta)</span></div>
+                </div>
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-color); font-size: 0.85rem; line-height: 1.4; color: var(--text-muted);">
+                    <strong>💡 Pro-Tips for Fast Typing:</strong>
+                    <ul style="margin: 5px 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px;">
+                        <li><strong>Half-Consonants:</strong> Type consonants back-to-back without vowels. E.g., <code style="color: var(--accent-color);">kya</code> ➔ <strong>क्या</strong>, <code style="color: var(--accent-color);">swagat</code> ➔ <strong>स्वागत</strong>.</li>
+                        <li><strong>Retroflex Capitalization:</strong> Capitalize letters for hard consonants. E.g., <code style="color: var(--accent-color);">t</code> ➔ <strong>त</strong> vs <code style="color: var(--accent-color);">T</code> ➔ <strong>ट</strong>; <code style="color: var(--accent-color);">d</code> ➔ <strong>द</strong> vs <code style="color: var(--accent-color);">D</code> ➔ <strong>ड</strong>.</li>
+                        <li><strong>Common Shorthands:</strong> Type standard shortcuts like <code style="color: var(--accent-color);">rha</code> ➔ <strong>रहा</strong>, <code style="color: var(--accent-color);">rhe</code> ➔ <strong>रहे</strong>, <code style="color: var(--accent-color);">me</code> ➔ <strong>में</strong>, <code style="color: var(--accent-color);">wohi</code> ➔ <strong>वही</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: KRUTIDEV ================= -->
+        <div id="tab-krutidev" class="tab-content">
+            <!-- Toggle Direction Card -->
+            <div class="workspace-grid" id="kd-workspace">
+                <!-- Left Pane: Krutidev Input -->
+                <div class="pane" id="kd-pane-left">
+                    <div class="pane-header">
+                        <h2 class="pane-title" id="kd-left-title">Krutidev Font Editor <span class="badge" id="kd-left-badge">Remington Keyboard Typing</span></h2>
+                    </div>
+                    <div class="editor-wrapper">
+                        <textarea id="kd-input" class="krutidev-font" placeholder="Type here using Krutidev keyboard layout (e.g. type 'dk' to get 'का' in output)..." oninput="processKrutidev()"></textarea>
+                    </div>
+                    <div class="controls">
+                        <div class="counter-info">
+                            <span id="kd-char-cnt-left">Characters: 0</span>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn" onclick="clearText('kd-input', 'kd-output', 'kd')">Clear</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Pane: Unicode Output -->
+                <div class="pane" id="kd-pane-right">
+                    <div class="pane-header">
+                        <h2 class="pane-title" id="kd-right-title">Unicode Devanagari <span class="badge" id="kd-right-badge">Clean Universal Output</span></h2>
+                    </div>
+                    <div class="editor-wrapper">
+                        <div class="copied-tooltip" id="kd-tooltip">Copied!</div>
+                        <textarea id="kd-output" class="hindi-output" placeholder="Universal Devanagari Hindi text will appear here..." readonly></textarea>
+                    </div>
+                    <div class="controls">
+                        <div></div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="copyText('kd-output', 'kd-tooltip')">Copy Text</button>
+                            <button class="btn" onclick="downloadText('kd-output', 'converted_unicode.txt')">Download</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direction switcher bridge -->
+            <div class="converter-bridge">
+                <div class="divider-line"></div>
+                <button class="action-circle-btn" title="Toggle Conversion Direction" onclick="toggleKrutidevDirection()">⇅</button>
+                <div class="divider-line"></div>
+            </div>
+
+            <!-- Keyboard Layout Map Helper -->
+            <button class="keyboard-map-trigger" onclick="toggleKeyboardMap()">⌨ Show Keyboard Layout Map Helper</button>
+            
+            <div class="keyboard-map" id="kb-map">
+                <!-- Row 1 -->
+                <div class="kb-row">
+                    <div class="kb-key"><span class="eng">~ / `</span><span class="hin">़</span></div>
+                    <div class="kb-key"><span class="eng">1</span><span class="hin">१</span></div>
+                    <div class="kb-key"><span class="eng">2</span><span class="hin">२</span></div>
+                    <div class="kb-key"><span class="eng">3</span><span class="hin">३</span></div>
+                    <div class="kb-key"><span class="eng">4</span><span class="hin">४</span></div>
+                    <div class="kb-key"><span class="eng">5</span><span class="hin">५</span></div>
+                    <div class="kb-key"><span class="eng">6</span><span class="hin">६</span></div>
+                    <div class="kb-key"><span class="eng">7</span><span class="hin">७</span></div>
+                    <div class="kb-key"><span class="eng">8</span><span class="hin">८</span></div>
+                    <div class="kb-key"><span class="eng">9</span><span class="hin">९</span></div>
+                    <div class="kb-key"><span class="eng">0</span><span class="hin">०</span></div>
+                    <div class="kb-key"><span class="eng">-</span><span class="hin">व्य</span></div>
+                    <div class="kb-key"><span class="eng">=</span><span class="hin">त्र</span></div>
+                </div>
+                <!-- Row 2 -->
+                <div class="kb-row">
+                    <div class="kb-key"><span class="eng">q</span><span class="hin">ु</span></div>
+                    <div class="kb-key"><span class="eng">w</span><span class="hin">ू</span></div>
+                    <div class="kb-key"><span class="eng">e</span><span class="hin">म</span></div>
+                    <div class="kb-key"><span class="eng">r</span><span class="hin">त</span></div>
+                    <div class="kb-key"><span class="eng">t</span><span class="hin">ज</span></div>
+                    <div class="kb-key"><span class="eng">y</span><span class="hin">ल</span></div>
+                    <div class="kb-key"><span class="eng">u</span><span class="hin">न</span></div>
+                    <div class="kb-key"><span class="eng">i</span><span class="hin">प</span></div>
+                    <div class="kb-key"><span class="eng">o</span><span class="hin">व</span></div>
+                    <div class="kb-key"><span class="eng">p</span><span class="hin">च</span></div>
+                    <div class="kb-key"><span class="eng">[</span><span class="hin">ख्</span></div>
+                    <div class="kb-key"><span class="eng">]</span><span class="hin">्</span></div>
+                </div>
+                <!-- Row 3 -->
+                <div class="kb-row">
+                    <div class="kb-key"><span class="eng">a</span><span class="hin">ं</span></div>
+                    <div class="kb-key"><span class="eng">s</span><span class="hin">े</span></div>
+                    <div class="kb-key"><span class="eng">d</span><span class="hin">क</span></div>
+                    <div class="kb-key"><span class="eng">f</span><span class="hin">ि</span></div>
+                    <div class="kb-key"><span class="eng">g</span><span class="hin">ह</span></div>
+                    <div class="kb-key"><span class="eng">h</span><span class="hin">ी</span></div>
+                    <div class="kb-key"><span class="eng">j</span><span class="hin">र</span></div>
+                    <div class="kb-key"><span class="eng">k</span><span class="hin">ा</span></div>
+                    <div class="kb-key"><span class="eng">l</span><span class="hin">स</span></div>
+                    <div class="kb-key"><span class="eng">;</span><span class="hin">य</span></div>
+                    <div class="kb-key"><span class="eng">'</span><span class="hin">श</span></div>
+                </div>
+                <!-- Row 4 -->
+                <div class="kb-row">
+                    <div class="kb-key"><span class="eng">z</span><span class="hin">्र</span></div>
+                    <div class="kb-key"><span class="eng">x</span><span class="hin">ग</span></div>
+                    <div class="kb-key"><span class="eng">c</span><span class="hin">ब</span></div>
+                    <div class="kb-key"><span class="eng">v</span><span class="hin">अ</span></div>
+                    <div class="kb-key"><span class="eng">b</span><span class="hin">इ</span></div>
+                    <div class="kb-key"><span class="eng">n</span><span class="hin">द</span></div>
+                    <div class="kb-key"><span class="eng">m</span><span class="hin">उ</span></div>
+                    <div class="kb-key"><span class="eng">,</span><span class="hin">ए</span></div>
+                    <div class="kb-key"><span class="eng">.</span><span class="hin">ण्</span></div>
+                    <div class="kb-key"><span class="eng">/</span><span class="hin">ध्</span></div>
+                </div>
+                <!-- Shift Row 1 -->
+                <div style="margin-top: 10px; font-weight: bold; font-size: 0.8rem; color: var(--accent);">Shift Key combinations:</div>
+                <div class="kb-row">
+                    <div class="kb-key"><span class="eng">Q</span><span class="hin">फ</span></div>
+                    <div class="kb-key"><span class="eng">W</span><span class="hin">र्‍</span></div>
+                    <div class="kb-key"><span class="eng">E</span><span class="hin">म्</span></div>
+                    <div class="kb-key"><span class="eng">R</span><span class="hin">त्</span></div>
+                    <div class="kb-key"><span class="eng">T</span><span class="hin">ज्</span></div>
+                    <div class="kb-key"><span class="eng">Y</span><span class="hin">ल्</span></div>
+                    <div class="kb-key"><span class="eng">U</span><span class="hin">न्</span></div>
+                    <div class="kb-key"><span class="eng">I</span><span class="hin">प्</span></div>
+                    <div class="kb-key"><span class="eng">O</span><span class="hin">व्</span></div>
+                    <div class="kb-key"><span class="eng">P</span><span class="hin">च्</span></div>
+                    <div class="kb-key"><span class="eng">{</span><span class="hin">क्ष</span></div>
+                    <div class="kb-key"><span class="eng">}</span><span class="hin">द्व</span></div>
+                </div>
+                <div class="kb-row">
+                    <div class="kb-key"><span class="eng">A</span><span class="hin">ँ</span></div>
+                    <div class="kb-key"><span class="eng">S</span><span class="hin">ै</span></div>
+                    <div class="kb-key"><span class="eng">D</span><span class="hin">क्</span></div>
+                    <div class="kb-key"><span class="eng">F</span><span class="hin">थ्</span></div>
+                    <div class="kb-key"><span class="eng">G</span><span class="hin">ळ</span></div>
+                    <div class="kb-key"><span class="eng">H</span><span class="hin">भ्</span></div>
+                    <div class="kb-key"><span class="eng">J</span><span class="hin">श्र</span></div>
+                    <div class="kb-key"><span class="eng">K</span><span class="hin">ज्ञ</span></div>
+                    <div class="kb-key"><span class="eng">L</span><span class="hin">स्</span></div>
+                    <div class="kb-key"><span class="eng">:</span><span class="hin">रू</span></div>
+                    <div class="kb-key"><span class="eng">"</span><span class="hin">ष्</span></div>
+                </div>
+                <div class="kb-row">
+                    <div class="kb-key"><span class="eng">Z</span><span class="hin">र् (reph)</span></div>
+                    <div class="kb-key"><span class="eng">X</span><span class="hin">ग्</span></div>
+                    <div class="kb-key"><span class="eng">C</span><span class="hin">ब्</span></div>
+                    <div class="kb-key"><span class="eng">V</span><span class="hin">ट</span></div>
+                    <div class="kb-key"><span class="eng">B</span><span class="hin">ठ</span></div>
+                    <div class="kb-key"><span class="eng">N</span><span class="hin">छ</span></div>
+                    <div class="kb-key"><span class="eng">M</span><span class="hin">ड</span></div>
+                    <div class="kb-key"><span class="eng"><</span><span class="hin">ढ</span></div>
+                    <div class="kb-key"><span class="eng">></span><span class="hin">झ</span></div>
+                    <div class="kb-key"><span class="eng">?</span><span class="hin">घ्</span></div>
+                </div>
+            </div>
+
+            <!-- Krutidev Info Panel -->
+            <div class="info-panel">
+                <h3>About Krutidev Remington Typing</h3>
+                <p>This utility enables real-time translation of the legacy Remington typewriter layout (known as Krutidev) to modern, universally compatible Unicode (Mangal/Arial Unicode). You can type in the editor, or paste existing legacy text to convert it in either direction. Switch conversion directions using the ⇅ button above.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>हिन्दी टंकण प्रणाली &copy; 2026. Made with ❤️ for Offline Desktop & Mobile Web. Code is fully portable.</p>
+    </footer>
+
+    <!-- ================= JAVASCRIPT CONVERSION LOGIC ================= -->
+    <script>
+        // Mappings for Krutidev 010 to Unicode Devanagari
+        const array_one = [
+            "ñ","Q+Z","sas","aa",")Z","ZZ","‘","’","“","”",
+            "å",  "ƒ",  "„",   "…",   "†",   "‡",   "ˆ",   "‰",   "Š",   "‹", 
+            "¶+",   "d+", "[+k","[+", "x+",  "T+",  "t+", "M+", "<+", "Q+", ";+", "j+", "u+",
+            "Ùk", "Ù", "ä", "–", "—","é","™","=kk","f=k",  
+            "à",   "á",    "â",   "ã",   "ºz",  "º",   "í", "{k", "{", "=",  "«",   
+            "Nî",   "Vî",    "Bî",   "Mî",   "<î", "|", "K", "}",
+            "J",   "Vª",   "Mª",  "<ªª",  "Nª",   "Ø",  "Ý", "nzZ",  "æ", "ç", "Á", "xz", "#", ":",
+            "v‚","vks",  "vkS",  "vk",    "v",  "b±", "Ã",  "bZ",  "b",  "m",  "Å",  ",s",  ",",   "_",
+            "ô",  "d", "Dk", "D", "[k", "[", "x","Xk", "X", "Ä", "?k", "?",   "³", 
+            "pkS",  "p", "Pk", "P",  "N",  "t", "Tk", "T",  ">", "÷", "¥",
+            "ê",  "ë",   "V",  "B",   "ì",   "ï", "M+", "<+", "M",  "<", ".k", ".",    
+            "r",  "Rk", "R",   "Fk", "F",  ")", "n", "/k", "èk",  "/", "Ë", "è", "u", "Uk", "U",   
+            "i",  "Ik", "I",   "Q",    "¶",  "c", "Ck",  "C",  "Hk",  "H", "e", "Ek",  "E",
+            ";",  "¸",   "j",    "y", "Yk",  "Y",  "G",  "o", "Ok", "O",
+            "'k", "'",   "\"k",  "\"",  "l", "Lk",  "L",   "g", 
+            "È", "z", 
+            "Ì", "Í", "Î",  "Ï",  "Ñ",  "Ò",  "Ó",  "Ô",   "Ö",  "Ø",  "Ù","Ük", "Ü",
+            "‚",    "ks",   "kS",   "k",  "h",    "q",   "w",   "`",    "s",    "S",
+            "a",    "¡",    "%",     "W",  "•", "·", "∙", "·", "~j",  "~", "\\","+"," ः",
+            "^", "*",  "Þ", "ß", "(", "¼", "½", "¿", "À", "¾", "A", "-", "&", "&", "Œ", "]","~ ","@"
+        ];
+
+        const array_two = [
+            "॰","QZ+","sa","a","र्द्ध","Z","\"","\"","'","'",
+            "०",  "१",  "२",  "३",     "४",   "५",  "६",   "७",   "८",   "९",   
+            "फ़्",  "क़",  "ख़", "ख़्",  "ग़", "ज़्", "ज़",  "ड़",  "ढ़",   "फ़",  "य़",  "ऱ",  "ऩ",
+            "त्त", "त्त्", "क्त",  "दृ",  "कृ","न्न","न्न्","=k","f=",
+            "ह्न",  "ह्य",  "हृ",  "ह्म",  "ह्र",  "ह्",   "द्द",  "क्ष", "क्ष्", "त्र", "त्र्", 
+            "छ्य",  "ट्य",  "ठ्य",  "ड्य",  "ढ्य", "द्य", "ज्ञ", "द्व",
+            "श्र",  "ट्र",    "ड्र",    "ढ्र",    "छ्र",   "क्र",  "फ्र", "र्द्र",  "द्र",   "प्र", "प्र",  "ग्र", "रु",  "रू",
+            "ऑ",   "ओ",  "औ",  "आ",   "अ", "ईं", "ई",  "ई",   "इ",  "उ",   "ऊ",  "ऐ",  "ए", "ऋ",
+            "क्क", "क", "क", "क्", "ख", "ख्", "ग", "ग", "ग्", "घ", "घ", "घ्", "ङ",
+            "चै",  "च", "च", "च्", "छ", "ज", "ज", "ज्",  "झ",  "झ्", "ञ",
+            "ट्ट",   "ट्ठ",   "ट",   "ठ",   "ड्ड",   "ड्ढ",  "ड़", "ढ़", "ड",   "ढ", "ण", "ण्",   
+            "त", "त", "त्", "थ", "थ्",  "द्ध",  "द", "ध", "ध", "ध्", "ध्", "ध्", "न", "न", "न्",    
+            "प", "प", "प्",  "फ", "फ्",  "ब", "ब", "ब्",  "भ", "भ्",  "म",  "म", "म्",  
+            "य", "य्",  "र", "ल", "ल", "ल्",  "ळ",  "व", "व", "व्",   
+            "श", "श्",  "ष", "ष्", "स", "स", "स्", "ह", 
+            "ीं", "्र",    
+            "द्द", "ट्ट","ट्ठ","ड्ड","कृ","भ","्य","ड्ढ","झ्","क्र","त्त्","श","श्",
+            "ॉ",  "ो",   "ौ",   "ा",   "ी",   "ु",   "ू",   "ृ",   "े",   "ै",
+            "ं",   "ँ",   "ः",   "ॅ",  "ऽ", "ऽ", "ऽ", "ऽ", "्र",  "्", "?", "़",":",
+            "‘",   "’",   "“",   "”",  ";",  "(",    ")",   "{",    "}",   "=", "।", ".", "-",  "µ", "॰", ",","् ","/"
+        ];
+
+        // Global State variables
+        let isKrutidevToUnicode = true;
+
+        // Switch Tabs (Phonetic / Krutidev)
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (tabName === 'phonetic') {
+                document.querySelector('.tab-btn[onclick*="phonetic"]').classList.add('active');
+                document.getElementById('tab-phonetic').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn[onclick*="krutidev"]').classList.add('active');
+                document.getElementById('tab-krutidev').classList.add('active');
+            }
+        }
+
+        // Toggle Keyboard layout map
+        function toggleKeyboardMap() {
+            const kbMap = document.getElementById('kb-map');
+            const trigger = document.querySelector('.keyboard-map-trigger');
+            if (kbMap.classList.contains('show')) {
+                kbMap.classList.remove('show');
+                trigger.innerText = '⌨ Show Keyboard Layout Map Helper';
+            } else {
+                kbMap.classList.add('show');
+                trigger.innerText = '⌨ Hide Keyboard Layout Map Helper';
+            }
+        }
+
+        // Copy Text
+        function copyText(textareaId, tooltipId) {
+            const textarea = document.getElementById(textareaId);
+            if (!textarea.value) return;
+            
+            textarea.select();
+            textarea.setSelectionRange(0, 99999); // For mobile devices
+            navigator.clipboard.writeText(textarea.value).then(() => {
+                const tooltip = document.getElementById(tooltipId);
+                tooltip.classList.add('show');
+                setTimeout(() => {
+                    tooltip.classList.remove('show');
+                }, 1500);
+            });
+        }
+
+        // Clear Text Areas
+        function clearText(inputAreaId, outputAreaId, tabPrefix) {
+            document.getElementById(inputAreaId).value = '';
+            document.getElementById(outputAreaId).value = '';
+            if (tabPrefix === 'phonetic') {
+                document.getElementById('phonetic-char-cnt').innerText = 'Characters: 0';
+                document.getElementById('phonetic-word-cnt').innerText = 'Words: 0';
+            } else {
+                document.getElementById('kd-char-cnt-left').innerText = 'Characters: 0';
+            }
+        }
+
+        // Download Text as .txt File
+        function downloadText(textareaId, fileName) {
+            const text = document.getElementById(textareaId).value;
+            if (!text) return;
+            
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // Handle Phonetic typing (English to Hindi)
+        function processPhonetic() {
+            const input = document.getElementById('phonetic-input').value;
+            
+            // Counter updates
+            document.getElementById('phonetic-char-cnt').innerText = `Characters: ${input.length}`;
+            const words = input.trim() ? input.trim().split(/\s+/).length : 0;
+            document.getElementById('phonetic-word-cnt').innerText = `Words: ${words}`;
+
+            const output = transliterateText(input);
+            document.getElementById('phonetic-output').value = output;
+        }
+
+        // Handle Krutidev Typing / Converting
+        function processKrutidev() {
+            const input = document.getElementById('kd-input').value;
+            let output = "";
+            
+            if (isKrutidevToUnicode) {
+                output = convertKrutidevToUnicode(input);
+            } else {
+                output = convertUnicodeToKrutidev(input);
+            }
+            
+            document.getElementById('kd-output').value = output;
+            document.getElementById('kd-char-cnt-left').innerText = `Characters: ${input.length}`;
+        }
+
+        // Toggle Krutidev conversion direction (to/from Unicode)
+        function toggleKrutidevDirection() {
+            isKrutidevToUnicode = !isKrutidevToUnicode;
+            
+            const inputArea = document.getElementById('kd-input');
+            const outputArea = document.getElementById('kd-output');
+            
+            // Swap values
+            const tempVal = inputArea.value;
+            inputArea.value = outputArea.value;
+            outputArea.value = tempVal;
+            
+            // Update styles and titles
+            const leftTitle = document.getElementById('kd-left-title');
+            const leftBadge = document.getElementById('kd-left-badge');
+            const rightTitle = document.getElementById('kd-right-title');
+            const rightBadge = document.getElementById('kd-right-badge');
+            
+            if (isKrutidevToUnicode) {
+                // Krutidev -> Unicode
+                leftTitle.innerHTML = 'Krutidev Font Editor';
+                leftBadge.innerText = 'Remington Keyboard Typing';
+                rightTitle.innerHTML = 'Unicode Devanagari';
+                rightBadge.innerText = 'Clean Universal Output';
+                
+                inputArea.classList.add('krutidev-font');
+                inputArea.classList.remove('hindi-input');
+                outputArea.classList.add('hindi-output');
+                
+                inputArea.placeholder = "Type here using Krutidev keyboard layout (e.g. type 'dk' to get 'का' in output)...";
+                outputArea.placeholder = "Universal Devanagari Hindi text will appear here...";
+            } else {
+                // Unicode -> Krutidev
+                leftTitle.innerHTML = 'Unicode Devanagari Editor';
+                leftBadge.innerText = 'Paste/Type Devanagari Unicode';
+                rightTitle.innerHTML = 'Krutidev Text Output';
+                rightBadge.innerText = 'Copy-Paste to Krutidev Font';
+                
+                inputArea.classList.remove('krutidev-font');
+                inputArea.classList.add('hindi-input');
+                outputArea.classList.remove('hindi-output');
+                
+                inputArea.placeholder = "Paste clean Devanagari Unicode text here (e.g., 'स्वागत')...";
+                outputArea.placeholder = "Krutidev text (which looks like English gibberish in standard fonts) will appear here...";
+            }
+            
+            processKrutidev();
+        }
+
+        // ================= CONVERSION CORE ENGINES =================
+
+        // 1. Krutidev to Unicode conversion
+        function convertKrutidevToUnicode(text) {
+            if (!text) return "";
+            let convertedText = text;
+            
+            // Apply standard Krutidev character mappings first
+            // Except 'f' and 'Z' which are handled as positional rules
+            for (let i = 0; i < array_one.length; i++) {
+                let target = array_one[i];
+                let replacement = array_two[i];
+                
+                let escapedTarget = target.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+                let regex = new RegExp(escapedTarget, "g");
+                convertedText = convertedText.replace(regex, replacement);
+            }
+            
+            // Reordering rule for Z (Reph / r-sound)
+            // Move Z to the front of the preceding consonant cluster and any vowel diacritics
+            const rephRegex = /((?:[\u0905-\u0939\u0958-\u095F]\u093C?\u094D)*[\u0905-\u0939\u0958-\u095F]\u093C?)([\u093E-\u094C\u0901-\u0903\u0951-\u0954\u0962\u0963]*)Z/g;
+            convertedText = convertedText.replace(rephRegex, "र्$1$2");
+            
+            // Reordering rule for f (chhoti-i matra / ि)
+            // Move f to the right of the following consonant cluster
+            const chhotiIRegex = /f((?:[\u0905-\u0939\u0958-\u095F]\u093C?\u094D)*[\u0905-\u0939\u0958-\u095F]\u093C?)/g;
+            convertedText = convertedText.replace(chhotiIRegex, "$1ि");
+            
+            // Clean up any stray markers
+            convertedText = convertedText.replace(/f/g, "ि");
+            convertedText = convertedText.replace(/Z/g, "र्");
+            
+            return convertedText;
+        }
+
+        // 2. Unicode to Krutidev conversion
+        function convertUnicodeToKrutidev(text) {
+            if (!text) return "";
+            let convertedText = text;
+            
+            // Move chhoti-i (ि) to the left of its consonant cluster and convert to 'f'
+            const chhotiIRegex = /((?:[\u0905-\u0939\u0958-\u095F]\u093C?\u094D)*[\u0905-\u0939\u0958-\u095F]\u093C?)ि/g;
+            convertedText = convertedText.replace(chhotiIRegex, "f$1");
+            
+            // Move reph (र्) to the right of its consonant cluster and matras, and convert to 'Z'
+            const rephRegex = /र्((?:[\u0905-\u0939\u0958-\u095F]\u093C?\u094D)*[\u0905-\u0939\u0958-\u095F]\u093C?)([\u093E-\u094C\u0901-\u0903\u0951-\u0954\u0962\u0963]*)/g;
+            convertedText = convertedText.replace(rephRegex, "$1$2Z");
+            
+            // Match replacement pairs and sort by Unicode length descending
+            let pairs = [];
+            for (let i = 0; i < array_two.length; i++) {
+                pairs.push({ unicode: array_two[i], krutidev: array_one[i] });
+            }
+            pairs.sort((a, b) => b.unicode.length - a.unicode.length);
+            
+            // Apply reverse character replacements
+            for (let i = 0; i < pairs.length; i++) {
+                let target = pairs[i].unicode;
+                let replacement = pairs[i].krutidev;
+                
+                let escapedTarget = target.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+                let regex = new RegExp(escapedTarget, "g");
+                convertedText = convertedText.replace(regex, replacement);
+            }
+            
+            return convertedText;
+        }
+
+        // 3. Phonetic (Hinglish) Transliteration engine
+        const HINGLISH_DICT = {
+            "aadmee": "आदमी",
+            "aadmi": "आदमी",
+            "aaj": "आज",
+            "aap": "आप",
+            "aath": "आठ",
+            "ab": "अब",
+            "accha": "अच्छा",
+            "acha": "अच्छा",
+            "achha": "अच्छा",
+            "address": "पता",
+            "aenak": "ऐनक",
+            "agra": "आगरा",
+            "agrawal": "अग्रवाल",
+            "ahmedabad": "अहमदाबाद",
+            "ainak": "ऐनक",
+            "airport": "एयरपोर्ट",
+            "aisa": "ऐसा",
+            "ajay": "अजय",
+            "allahabad": "इलाहाबाद",
+            "alok": "आलोक",
+            "amit": "अमित",
+            "anil": "अनिल",
+            "anuppur": "अनूपपुर",
+            "apartment": "अपार्टमेंट",
+            "apna": "अपना",
+            "apne": "अपने",
+            "apni": "अपनी",
+            "area": "एरिया",
+            "arvind": "अरविंद",
+            "assam": "असम",
+            "atm": "एटीएम",
+            "aur": "और",
+            "aynak": "ऐनक",
+            "bahut": "बहुत",
+            "balaghat": "बालाघाट",
+            "banaras": "बनारस",
+            "bangalore": "बंगलौर",
+            "bank": "बैंक",
+            "bansal": "बंसल",
+            "barwani": "बड़वानी",
+            "bazaar": "बाज़ार",
+            "bazar": "बाज़ार",
+            "bengaluru": "बेंगलुरु",
+            "betul": "बैतूल",
+            "bhagwan": "भगवान",
+            "bhai": "भाई",
+            "bhala": "भला",
+            "bhi": "भी",
+            "bhopal": "भोपाल",
+            "bihar": "बिहार",
+            "block": "ब्लॉक",
+            "bohot": "बहुत",
+            "bridge": "ब्रिज",
+            "building": "बिल्डिंग",
+            "bura": "बुरा",
+            "burhanpur": "बुरहानपुर",
+            "bus": "बस",
+            "calcutta": "कोलकाता",
+            "chaar": "चार",
+            "chai": "चाय",
+            "chandigarh": "चंडीगढ़",
+            "char": "चार",
+            "chaturvedi": "चतुर्वेदी",
+            "chauraha": "चौराहा",
+            "chawal": "चावल",
+            "che": "छह",
+            "chennai": "चेन्नई",
+            "chhatarpur": "छतरपुर",
+            "chhattisgarh": "छत्तीसगढ़",
+            "chhindwara": "छिंदवाड़ा",
+            "choudhary": "चौधरी",
+            "chowk": "चौक",
+            "church": "चर्च",
+            "cinema": "सिनेमा",
+            "city": "शहर",
+            "college": "कॉलेज",
+            "colony": "कॉलोनी",
+            "country": "देश",
+            "court": "कोर्ट",
+            "crossing": "क्रॉसिंग",
+            "damoh": "दमोह",
+            "das": "दस",
+            "deepak": "दीपक",
+            "dehradun": "देहरादून",
+            "delhi": "दिल्ली",
+            "desh": "देश",
+            "devi": "देवी",
+            "dewas": "देवास",
+            "dhanyawad": "धन्यवाद",
+            "dhar": "धार",
+            "dharamsala": "धर्मशाला",
+            "dharmshala": "धर्मशाला",
+            "din": "दिन",
+            "dindori": "डिंडोरी",
+            "dinesh": "दिनेश",
+            "district": "जिला",
+            "do": "दो",
+            "doctor": "डॉक्टर",
+            "doodh": "दूध",
+            "dost": "दोस्त",
+            "dr": "डॉक्टर",
+            "drum": "ड्रम",
+            "dubey": "दुबे",
+            "dudh": "दूध",
+            "dukaan": "दुकान",
+            "dukan": "दुकान",
+            "duniya": "दुनिया",
+            "dushman": "दुश्मन",
+            "dwivedi": "द्विवेदी",
+            "ek": "एक",
+            "enak": "ऐनक",
+            "es": "इस",
+            "fal": "फल",
+            "flat": "फ्लैट",
+            "floor": "मंजिल",
+            "gaadi": "गाड़ी",
+            "gadbad": "गड़बड़",
+            "gadbadi": "गड़बड़ी",
+            "gadi": "गाड़ी",
+            "gali": "गली",
+            "gaon": "गांव",
+            "ghar": "घर",
+            "gora": "गोरा",
+            "goyal": "गोयल",
+            "gram": "ग्राम",
+            "gujarat": "गुजरात",
+            "gupta": "गुप्ता",
+            "gurudwara": "गुरुद्वारा",
+            "gwalior": "ग्वालियर",
+            "hai": "है",
+            "hain": "हैं",
+            "hamaara": "हमारा",
+            "hamara": "हमारा",
+            "hamesha": "हमेशा",
+            "hara": "हरा",
+            "harda": "हरदा",
+            "harrayna": "हरियाणा",
+            "haryana": "हरियाणा",
+            "he": "है",
+            "hoga": "होगा",
+            "hoge": "होंगे",
+            "hogi": "होगी",
+            "hoon": "हूं",
+            "hoshangabad": "होशंगाबाद",
+            "hospital": "अस्पताल",
+            "hotel": "होटल",
+            "house": "हाउस",
+            "hu": "हूं",
+            "hyderabad": "हैदराबाद",
+            "indore": "इंदौर",
+            "inko": "इनको",
+            "iske": "इसके",
+            "isko": "इसको",
+            "jab": "जब",
+            "jabalpur": "जबलपुर",
+            "jain": "जैन",
+            "jaipur": "जयपुर",
+            "jayega": "जाएगा",
+            "jhabua": "झाबुआ",
+            "jharkhand": "झारखंड",
+            "jisko": "जिसको",
+            "joshi": "जोशी",
+            "jyada": "ज्यादा",
+            "ka": "का",
+            "kaala": "काला",
+            "kaam": "काम",
+            "kab": "कब",
+            "kabhi": "कभी",
+            "kaha": "कहा",
+            "kahan": "कहाँ",
+            "kaisa": "कैसा",
+            "kal": "कल",
+            "kam": "कम",
+            "kamra": "कमरा",
+            "kanpur": "कानपुर",
+            "kapda": "कपड़ा",
+            "kapde": "कपड़े",
+            "kar": "कर",
+            "karna": "करना",
+            "karnataka": "कर्नाटक",
+            "katni": "कटनी",
+            "ke": "के",
+            "kerala": "केरल",
+            "khan": "खान",
+            "khana": "खाना",
+            "khandwa": "खंडवा",
+            "khargone": "खरगोन",
+            "khargosh": "खरगोश",
+            "ki": "की",
+            "kisko": "किसको",
+            "ko": "को",
+            "kochi": "कोच्चि",
+            "koi": "कोई",
+            "kolkata": "कोलकाता",
+            "kr": "कर",
+            "krna": "करना",
+            "kuch": "कुछ",
+            "kumar": "कुमार",
+            "kumari": "कुमारी",
+            "kya": "क्या",
+            "laal": "लाल",
+            "ladka": "लड़का",
+            "ladke": "लड़के",
+            "ladki": "लड़की",
+            "late": "स्वर्गीय",
+            "log": "लोग",
+            "lucknow": "लखनऊ",
+            "madhya": "मध्य",
+            "maharashtra": "महाराष्ट्र",
+            "mahesh": "महेश",
+            "mahina": "महीना",
+            "main": "मैं",
+            "mall": "मॉल",
+            "mandir": "मंदिर",
+            "mandla": "मंडला",
+            "mandsaur": "मंदसौर",
+            "manoj": "मनोज",
+            "market": "मार्केट",
+            "masjid": "मस्जिद",
+            "me": "में",
+            "mera": "मेरा",
+            "mere": "मेरे",
+            "mishra": "मिश्रा",
+            "miss": "कुमारी",
+            "mittal": "मित्तल",
+            "mobile": "मोबाइल",
+            "mohalla": "मोहल्ला",
+            "mr": "श्री",
+            "mrs": "श्रीमती",
+            "mujhe": "मुझे",
+            "mumbai": "मुंबई",
+            "na": "ना",
+            "naam": "नाम",
+            "nadu": "नाडु",
+            "nagar": "नगर",
+            "nagpur": "नागपुर",
+            "namaste": "नमस्ते",
+            "narsinghpur": "नरसिंहपुर",
+            "nau": "नौ",
+            "neela": "नीला",
+            "neemuch": "नीमच",
+            "no": "नं",
+            "number": "नंबर",
+            "odisha": "ओडिशा",
+            "office": "ऑफिस",
+            "paanch": "पांच",
+            "paani": "पानी",
+            "panch": "पांच",
+            "pandey": "पांडे",
+            "pani": "पानी",
+            "panna": "पन्ना",
+            "par": "पर",
+            "park": "पार्क",
+            "parso": "परसों",
+            "pata": "पता",
+            "patel": "पटेल",
+            "pathak": "पाठक",
+            "patna": "पटना",
+            "peela": "पीला",
+            "phone": "फोन",
+            "phool": "फूल",
+            "pin": "पिन",
+            "pincode": "पिनकोड",
+            "plot": "प्लॉट",
+            "police": "पुलिस",
+            "post": "पोस्ट",
+            "pr": "पर",
+            "pradeep": "प्रदीप",
+            "pradesh": "प्रदेश",
+            "prasad": "प्रसाद",
+            "prayagraj": "प्रयागराज",
+            "pune": "पुणे",
+            "punjab": "पंजाब",
+            "pyaar": "प्यार",
+            "pyar": "प्यार",
+            "raat": "रात",
+            "raha": "रहा",
+            "rahe": "रहे",
+            "rahi": "रही",
+            "rahul": "राहुल",
+            "railway": "रेलवे",
+            "raipur": "रायपुर",
+            "raisen": "रायसेन",
+            "rajasthan": "राजस्थान",
+            "rajesh": "राजेश",
+            "rajgarh": "राजगढ़",
+            "rajya": "राज्य",
+            "rakesh": "राकेश",
+            "ram": "राम",
+            "ramesh": "रमेश",
+            "ranchi": "रांची",
+            "ratlam": "रतलाम",
+            "ravi": "रवि",
+            "rewa": "रीवा",
+            "rha": "रहा",
+            "rhe": "रहे",
+            "rhi": "रही",
+            "road": "रोड",
+            "rohit": "रोहित",
+            "roti": "रोटी",
+            "saal": "साल",
+            "saat": "सात",
+            "saath": "साथ",
+            "sab": "सब",
+            "safed": "सफेद",
+            "sagar": "सागर",
+            "samay": "समय",
+            "sandeep": "संदीप",
+            "sanjay": "संजय",
+            "sarkar": "सरकार",
+            "satna": "सतना",
+            "saza": "सज़ा",
+            "school": "स्कूल",
+            "se": "से",
+            "sector": "सेक्टर",
+            "sehore": "सीहोर",
+            "seoni": "सिवनी",
+            "shah": "शाह",
+            "shahdol": "शहडोल",
+            "shajapur": "शाजापुर",
+            "sharma": "शर्मा",
+            "shehar": "शहर",
+            "shimla": "शिमला",
+            "shop": "दुकान",
+            "shree": "श्री",
+            "shri": "श्री",
+            "shrimati": "श्रीमती",
+            "shrivastava": "श्रीवास्तव",
+            "shukriya": "शुक्रिया",
+            "shyam": "श्याम",
+            "sidhi": "सीधी",
+            "singh": "सिंह",
+            "singhal": "सिंघल",
+            "singrauli": "सिंगरौली",
+            "smt": "श्रीमती",
+            "stand": "स्टैंड",
+            "state": "राज्य",
+            "station": "स्टेशन",
+            "stop": "स्टॉप",
+            "sunil": "सुनील",
+            "suresh": "सुरेश",
+            "swagat": "स्वागत",
+            "swargiya": "स्वर्गीय",
+            "tab": "तब",
+            "tamil": "तमिल",
+            "tample": "मंदिर",
+            "teen": "तीन",
+            "tehsil": "तहसील",
+            "telangana": "तेलंगाना",
+            "temple": "मंदिर",
+            "tera": "तेरा",
+            "tha": "था",
+            "thana": "थाना",
+            "the": "थे",
+            "thi": "थी",
+            "tikamgarh": "टीकमगढ़",
+            "tiwari": "तिवारी",
+            "to": "तो",
+            "toh": "तो",
+            "trivedi": "त्रिवेदी",
+            "tu": "तू",
+            "tujhe": "तुझे",
+            "tum": "तुम",
+            "tumhara": "तुम्हारा",
+            "ujjain": "उज्जैन",
+            "umaria": "उमरिया",
+            "unke": "उनके",
+            "unko": "उनको",
+            "uske": "उसके",
+            "usko": "उसको",
+            "uttar": "उत्तर",
+            "uttarakhand": "उत्तराखंड",
+            "varanasi": "वाराणसी",
+            "verma": "वर्मा",
+            "videsh": "विदेश",
+            "vidisha": "विदिशा",
+            "vijay": "विजय",
+            "vikas": "विकास",
+            "village": "गांव",
+            "waha": "वहां",
+            "wahan": "वहाँ",
+            "wahi": "वही",
+            "waisa": "वैसा",
+            "waqt": "वक़्त",
+            "ward": "वार्ड",
+            "wohi": "वही",
+            "yadav": "यादव",
+            "yaha": "यहाँ",
+            "yahan": "यहाँ",
+            "ye": "ये",
+            "yeh": "यह",
+            "zila": "जिला",
+            "zindagi": "ज़िन्दगी",
+            "zone": "जोन",
+            "zyada": "ज्यादा"
+        };
+
+        function transliterateWord(word) {
+            if (!word) return "";
+            
+            // Clean up capitalization for Proper Nouns / Sentence Starts
+            if (word.length > 1 && word[0] === word[0].toUpperCase() && word.slice(1) === word.slice(1).toLowerCase()) {
+                word = word[0].toLowerCase() + word.slice(1);
+            } else if (word.length === 1 && word === word.toUpperCase()) {
+                word = word.toLowerCase();
+            }
+
+            // Check dictionary first (case insensitive)
+            const lowerWord = word.toLowerCase();
+            if (HINGLISH_DICT[lowerWord] !== undefined) {
+                return HINGLISH_DICT[lowerWord];
+            }
+            
+            let result = "";
+            let i = 0;
+            
+            const consonants = {
+                "ksh": "क्ष", "shh": "ष", "chh": "छ", "gy": "ज्ञ", "tr": "त्र",
+                "kh": "ख", "gh": "घ", "ch": "च", "jh": "झ", "th": "थ", "dh": "ध",
+                "ph": "फ", "bh": "भ", "sh": "श", "Th": "ठ", "Dh": "ढ", "nh": "न्ह",
+                "k": "क", "g": "ग", "j": "ज", "t": "त", "d": "द", "n": "न",
+                "p": "प", "b": "ब", "m": "म", "y": "य", "r": "र", "l": "ल",
+                "v": "व", "w": "व", "s": "स", "h": "ह", "T": "ट", "D": "ड",
+                "N": "ण", "f": "फ़", "z": "ज़", "x": "क्ष", "R": "ड़", "rh": "ढ़"
+            };
+            
+            const vowels = {
+                "aa": "ा", "ee": "ी", "oo": "ू", "ai": "ै", "au": "ौ", "ou": "ौ",
+                "a": "", "i": "ि", "u": "ु", "e": "े", "o": "ो", "A": "ा", "I": "ी", "U": "ू"
+            };
+            
+            const independentVowels = {
+                "aa": "आ", "ee": "ई", "oo": "ऊ", "ai": "ऐ", "au": "औ", "ou": "औ",
+                "a": "अ", "i": "इ", "u": "उ", "e": "ए", "o": "ओ", "A": "आ", "I": "ई", "U": "ऊ"
+            };
+            
+            const modifiers = {
+                "M": "ं", "H": "ः", "n^": "ँ"
+            };
+            
+            while (i < word.length) {
+                // Check modifiers
+                let handledModifier = false;
+                for (let len = 2; len >= 1; len--) {
+                    if (i + len > word.length) continue;
+                    let key = word.substr(i, len);
+                    if (modifiers[key]) {
+                        result += modifiers[key];
+                        i += len;
+                        handledModifier = true;
+                        break;
+                    }
+                }
+                if (handledModifier) continue;
+                
+                // Check consonants
+                let matchedConsonant = null;
+                let consonantLen = 0;
+                for (let len = 3; len >= 1; len--) {
+                    if (i + len > word.length) continue;
+                    let key = word.substr(i, len);
+                    if (consonants[key]) {
+                        matchedConsonant = consonants[key];
+                        consonantLen = len;
+                        break;
+                    }
+                }
+                
+                if (matchedConsonant) {
+                    i += consonantLen;
+                    
+                    // Look ahead for vowels
+                    let matchedVowel = null;
+                    let vowelLen = 0;
+                    for (let len = 2; len >= 1; len--) {
+                        if (i + len > word.length) continue;
+                        let key = word.substr(i, len);
+                        if (vowels[key] !== undefined) {
+                            matchedVowel = vowels[key];
+                            vowelLen = len;
+                            break;
+                        }
+                    }
+                    
+                    if (matchedVowel !== null) {
+                        // Apply suffix logic for vowel ending of words (e.g. na -> ना, karti -> करती)
+                        let isAtEnd = (i + vowelLen === word.length);
+                        let vowelKey = word.substr(i, vowelLen);
+                        let actualMatra = matchedVowel;
+                        
+                        if (isAtEnd) {
+                            let vLower = vowelKey.toLowerCase();
+                            if (vLower === "a") actualMatra = "ा";
+                            else if (vLower === "i") actualMatra = "ी";
+                            else if (vLower === "u") actualMatra = "ू";
+                        }
+                        
+                        result += matchedConsonant + actualMatra;
+                        i += vowelLen;
+                    } else {
+                        // Consonant followed by another consonant or end of word
+                        let nextIsConsonant = false;
+                        for (let len = 3; len >= 1; len--) {
+                            if (i + len > word.length) continue;
+                            let key = word.substr(i, len);
+                            if (consonants[key]) {
+                                nextIsConsonant = true;
+                                break;
+                            }
+                        }
+                        
+                        if (nextIsConsonant) {
+                            result += matchedConsonant + "्";
+                        } else {
+                            result += matchedConsonant;
+                        }
+                    }
+                } else {
+                    // Must be independent vowel
+                    let matchedIndVowel = null;
+                    let indVowelLen = 0;
+                    for (let len = 2; len >= 1; len--) {
+                        if (i + len > word.length) continue;
+                        let key = word.substr(i, len);
+                        if (independentVowels[key]) {
+                            matchedIndVowel = independentVowels[key];
+                            indVowelLen = len;
+                            break;
+                        }
+                    }
+                    
+                    if (matchedIndVowel) {
+                        let isAtEnd = (i + indVowelLen === word.length);
+                        let vowelKey = word.substr(i, indVowelLen);
+                        let actualVowel = matchedIndVowel;
+                        
+                        if (isAtEnd) {
+                            let vLower = vowelKey.toLowerCase();
+                            if (vLower === "a") actualVowel = "आ";
+                            else if (vLower === "i") actualVowel = "ई";
+                            else if (vLower === "u") actualVowel = "ऊ";
+                        }
+                        
+                        result += actualVowel;
+                        i += indVowelLen;
+                    } else {
+                        // Non-transliteratable
+                        result += word[i];
+                        i++;
+                    }
+                }
+            }
+            
+            return result;
+        }
+
+        function transliterateText(text) {
+            let lines = text.split("\n");
+            let convertedLines = lines.map(line => {
+                let wordsAndSpaces = line.split(/(\s+)/);
+                return wordsAndSpaces.map(item => {
+                    if (/^\s+$/.test(item)) {
+                        return item;
+                    } else {
+                        // Strip punctuation around the word to match the dictionary better
+                        let match = item.match(/^([^\w]*)(.*?)([^\w]*)$/);
+                        if (match) {
+                            let leadingPunc = match[1];
+                            let coreWord = match[2];
+                            let trailingPunc = match[3];
+                            
+                            let transliterated = transliterateWord(coreWord);
+                            return leadingPunc + transliterated + trailingPunc;
+                        }
+                        return transliterateWord(item);
+                    }
+                }).join("");
+            });
+            return convertedLines.join("\n");
+        }
+    </script>
+</body>
+</html>
